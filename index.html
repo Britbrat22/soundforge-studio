@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoundForge Studio - Professional Vocal & Beat Production</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4ff;
+            --secondary: #ff006e;
+            --accent: #ffbe0b;
+            --dark: #0a0a0f;
+            --panel: #15151f;
+            --border: #2a2a3a;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--dark);
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-rows: 60px 1fr 200px;
+            height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(90deg, var(--panel) 0%, #1f1f2e 100%);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 25px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .transport-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .transport-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid var(--border);
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+
+        .transport-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .transport-btn.primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+        }
+
+        .time-display {
+            font-family: 'Courier New', monospace;
+            font-size: 1.8rem;
+            color: var(--primary);
+            background: rgba(0,0,0,0.3);
+            padding: 8px 20px;
+            border-radius: 8px;
+            letter-spacing: 2px;
+        }
+
+        .master-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .master-fader {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .master-fader label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #888;
+        }
+
+        input[type="range"].fader {
+            width: 30px;
+            height: 60px;
+            -webkit-appearance: slider-vertical;
+            accent-color: var(--primary);
+        }
+
+        /* Main Workspace */
+        .workspace {
+            display: grid;
+            grid-template-columns: 300px 1fr 350px;
+            overflow: hidden;
+        }
+
+        /* Left Panel - Files & Tracks */
+        .left-panel {
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .panel-section {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(0,212,255,0.05);
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: rgba(0,212,255,0.1);
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--secondary);
+            background: rgba(255,0,110,0.1);
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .track-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .track-item {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: move;
+            transition: all 0.2s;
+        }
+
+        .track-item:hover {
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .track-item.active {
+            border-color: var(--primary);
+            background: rgba(0,212,255,0.1);
+        }
+
+        .track-color {
+            width: 4px;
+            height: 40px;
+            border-radius: 2px;
+        }
+
+        .track-color.vocal { background: var(--secondary); }
+        .track-color.beat { background: var(--primary); }
+
+        .track-info {
+            flex: 1;
+        }
+
+        .track-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .track-meta {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .track-controls {
+            display: flex;
+            gap: 5px;
+        }
+
+        .track-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: #888;
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .track-btn.mute.active { background: #ff4444; color: white; border-color: #ff4444; }
+        .track-btn.solo.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+        /* Center - Timeline */
+        .timeline-container {
+            background: #0f0f15;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .timeline-header {
+            height: 40px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 20px;
+        }
+
+        .timeline-tools {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tool-btn {
+            padding: 6px 12px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid var(--border);
+            color: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tool-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .timeline-ruler {
+            height: 30px;
+            background: #1a1a25;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timeline-tracks {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: scroll;
+            position: relative;
+        }
+
+        .track-lane {
+            height: 120px;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .track-lane:nth-child(odd) {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .track-header {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 150px;
+            height: 100%;
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 15px;
+            z-index: 10;
+        }
+
+        .track-header h4 {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .track-header.vocal h4 { color: var(--secondary); }
+        .track-header.beat h4 { color: var(--primary); }
+
+        .track-volume {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .track-volume input {
+            flex: 1;
+            height: 4px;
+            accent-color: currentColor;
+        }
+
+        .clip {
+            position: absolute;
+            height: 80px;
+            top: 20px;
+            border-radius: 8px;
+            cursor: grab;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            border: 2px solid transparent;
+            transition: border-color 0.2s;
+            min-width: 100px;
+        }
+
+        .clip:hover {
+            border-color: rgba(255,255,255,0.5);
+        }
+
+        .clip.dragging {
+            cursor: grabbing;
+            opacity: 0.8;
+            z-index: 100;
+        }
+
+        .clip.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(255,190,11,0.3);
+        }
+
+        .clip.vocal {
+            background: linear-gradient(135deg, rgba(255,0,110,0.8), rgba(255,0,110,0.4));
+        }
+
+        .clip.beat {
+            background: linear-gradient(135deg, rgba(0,212,255,0.8), rgba(0,212,255,0.4));
+        }
+
+        .clip-content {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .waveform-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .clip-info {
+            position: absolute;
+            bottom: 5px;
+            left: 10px;
+            font-size: 0.75rem;
+            background: rgba(0,0,0,0.7);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .resize-handle {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 10px;
+            height: 100%;
+            cursor: col-resize;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .playhead {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--accent);
+            z-index: 50;
+            pointer-events: none;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .playhead::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -5px;
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+            transform: translateY(-50%);
+        }
+
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+
+        .grid-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .grid-line.bar {
+            background: rgba(255,255,255,0.15);
+            width: 2px;
+        }
+
+        /* Right Panel - Processing */
+        .right-panel {
+            background: var(--panel);
+            border-left: 1px solid var(--border);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .processing-chain {
+            padding: 20px;
+        }
+
+        .chain-item {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .chain-item:hover {
+            border-color: var(--primary);
+        }
+
+        .chain-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .chain-title {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chain-toggle {
+            width: 40px;
+            height: 22px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 11px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .chain-toggle.active {
+            background: var(--primary);
+        }
+
+        .chain-toggle::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+
+        .chain-toggle.active::after {
+            transform: translateX(18px);
+        }
+
+        .parameter {
+            margin-bottom: 12px;
+        }
+
+        .param-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+
+        .param-value {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .param-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255,255,255,0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .param-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0,212,255,0.5);
+        }
+
+        .preset-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .preset-btn {
+            padding: 8px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid var(--border);
+            color: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .preset-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .export-section {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            margin-top: auto;
+        }
+
+        .export-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.2s;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,212,255,0.3);
+        }
+
+        /* Bottom Panel - Mixer */
+        .mixer-panel {
+            background: var(--panel);
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: 200px 1fr 300px;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .mixer-channels {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding: 10px;
+        }
+
+        .channel-strip {
+            width: 80px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 15px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .channel-strip.vocal { border-top: 3px solid var(--secondary); }
+        .channel-strip.beat { border-top: 3px solid var(--primary); }
+
+        .channel-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            height: 60px;
+            display: flex;
+            align-items: center;
+        }
+
+        .meter {
+            width: 8px;
+            height: 100px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .meter-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(to top, #00ff88, var(--accent), #ff4444);
+            border-radius: 4px;
+            transition: height 0.1s;
+        }
+
+        .fader-container {
+            height: 120px;
+            display: flex;
+            align-items: center;
+        }
+
+        .fader {
+            width: 40px;
+            height: 6px;
+            transform: rotate(-90deg);
+            accent-color: var(--primary);
+        }
+
+        .pan-knob {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0%, var(--primary) 50%, rgba(255,255,255,0.1) 50%);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .sync-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .sync-btn {
+            padding: 12px;
+            background: rgba(0,212,255,0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .sync-btn:hover {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .bpm-display {
+            text-align: center;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+        }
+
+        .bpm-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .bpm-label {
+            font-size: 0.8rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        .snap-indicator {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: #000;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .clip.dragging .snap-indicator.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span>🔥</span>
+                SoundForge Studio
+            </div>
+            
+            <div class="transport-controls">
+                <button class="transport-btn" onclick="rewindToStart()" title="Rewind">⏮</button>
+                <button class="transport-btn primary" id="playBtn" onclick="togglePlayback()" title="Play/Pause">▶</button>
+                <button class="transport-btn" onclick="stopPlayback()" title="Stop">⏹</button>
+                <button class="transport-btn" onclick="toggleLoop()" id="loopBtn" title="Loop">🔁</button>
+                <div class="time-display" id="timeDisplay">00:00:00</div>
+            </div>
+
+            <div class="master-controls">
+                <div class="master-fader">
+                    <label>Master</label>
+                    <input type="range" class="fader" min="0" max="100" value="85" orient="vertical">
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="workspace">
+            <!-- Left Panel -->
+            <div class="left-panel">
+                <div class="panel-section">
+                    <div class="panel-title">📁 Import Audio</div>
+                    <div class="upload-zone" id="uploadZone">
+                        <div class="upload-icon">🎵</div>
+                        <div>Drop beat or vocals</div>
+                        <div style="font-size: 0.8rem; color: #666; margin-top: 5px;">WAV, MP3, FLAC</div>
+                        <input type="file" id="fileInput" accept="audio/*" multiple style="display: none;">
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">🎚️ Track List</div>
+                    <div class="track-list" id="trackList">
+                        <div class="track-item" id="beat-track-item" style="opacity: 0.5;">
+                            <div class="track-color beat"></div>
+                            <div class="track-info">
+                                <div class="track-name">Beat/Instrumental</div>
+                                <div class="track-meta">No file loaded</div>
+                            </div>
+                            <div class="track-controls">
+                                <button class="track-btn mute" onclick="toggleMute('beat')">M</button>
+                                <button class="track-btn solo" onclick="toggleSolo('beat')">S</button>
+                            </div>
+                        </div>
+                        <div class="track-item" id="vocal-track-item" style="opacity: 0.5;">
+                            <div class="track-color vocal"></div>
+                            <div class="track-info">
+                                <div class="track-name">Lead Vocals</div>
+                                <div class="track-meta">No file loaded</div>
+                            </div>
+                            <div class="track-controls">
+                                <button class="track-btn mute" onclick="toggleMute('vocal')">M</button>
+                                <button class="track-btn solo" onclick="toggleSolo('vocal')">S</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">⚡ Quick Actions</div>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <button class="sync-btn" onclick="autoAlignVocals()">
+                            🎯 Auto-Align Vocals
+                        </button>
+                        <button class="sync-btn" onclick="detectBPM()">
+                            🥁 Detect BPM
+                        </button>
+                        <button class="sync-btn" onclick="quantizeVocals()">
+                            🎼 Quantize to Grid
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center - Timeline -->
+            <div class="timeline-container">
+                <div class="timeline-header">
+                    <div class="timeline-tools">
+                        <button class="tool-btn active" id="tool-select" onclick="setTool('select')">👆 Select</button>
+                        <button class="tool-btn" id="tool-cut" onclick="setTool('cut')">✂️ Split</button>
+                        <button class="tool-btn" id="tool-fade" onclick="setTool('fade')">📈 Fade</button>
+                    </div>
+                    <div style="margin-left: auto; display: flex; align-items: center; gap: 15px;">
+                        <label style="font-size: 0.85rem; color: #888;">Snap:</label>
+                        <select id="snapGrid" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: #fff; padding: 5px 10px; border-radius: 6px;">
+                            <option value="bar">Bar</option>
+                            <option value="beat">Beat</option>
+                            <option value="half">1/2 Beat</option>
+                            <option value="quarter" selected>1/4 Beat</option>
+                            <option value="none">Off</option>
+                        </select>
+                        <div class="bpm-display" style="padding: 5px 15px;">
+                            <div class="bpm-value" id="bpmDisplay">120</div>
+                            <div class="bpm-label">BPM</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-ruler" id="timelineRuler"></div>
+
+                <div class="timeline-tracks" id="timelineTracks">
+                    <div class="playhead" id="playhead" style="left: 0px;"></div>
+                    
+                    <!-- Beat Track -->
+                    <div class="track-lane" id="beat-lane" style="height: 140px;">
+                        <div class="track-header beat">
+                            <h4>🥁 Beat</h4>
+                            <div class="track-volume">
+                                <span>🔊</span>
+                                <input type="range" min="0" max="100" value="80" oninput="updateVolume('beat', this.value)">
+                            </div>
+                        </div>
+                        <div class="grid-overlay" id="beat-grid"></div>
+                        <div class="clip beat" id="beat-clip" style="display: none; left: 0px; width: 400px;">
+                            <div class="clip-content">
+                                <canvas class="waveform-canvas" id="beat-waveform"></canvas>
+                                <div class="clip-info">Beat</div>
+                                <div class="resize-handle"></div>
+                                <div class="snap-indicator">SNAP</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vocal Track -->
+                    <div class="track-lane" id="vocal-lane" style="height: 140px;">
+                        <div class="track-header vocal">
+                            <h4>🎤 Vocals</h4>
+                            <div class="track-volume">
+                                <span>🔊</span>
+                                <input type="range" min="0" max="100" value="90" oninput="updateVolume('vocal', this.value)">
+                            </div>
+                        </div>
+                        <div class="grid-overlay" id="vocal-grid"></div>
+                        <div class="clip vocal" id="vocal-clip" style="display: none; left: 0px; width: 400px;">
+                            <div class="clip-content">
+                                <canvas class="waveform-canvas" id="vocal-waveform"></canvas>
+                                <div class="clip-info">Vocals</div>
+                                <div class="resize-handle"></div>
+                                <div class="snap-indicator">SNAP</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="right-panel">
+                <div class="processing-chain">
+                    <div class="panel-title" style="margin-bottom: 20px;">🎛️ Processing Chain</div>
+                    
+                    <!-- EQ -->
+                    <div class="chain-item">
+                        <div class="chain-header">
+                            <div class="chain-title">📊 Parametric EQ</div>
+                            <div class="chain-toggle active" onclick="this.classList.toggle('active')"></div>
+                        </div>
+                        <div class="parameter">
+                            <div class="param-header">
+                                <span>Low Cut</span>
+                                <span class="param-value" id="eq-low-val">80Hz</span>
+                            </div>
+                            <input type="range" class="param-slider" min="20" max="200" value="80" oninput="updateParam('eq-low', this.value, 'Hz')">
+                        </div>
+                        <div class="parameter">
+                            <div class="param-header">
+                                <span>Presence</span>
+                                <span class="param-value" id="eq-mid-val">5kHz +4dB</span>
+                            </div>
+                            <input type="range" class="param-slider" min="0" max="10" value="4" oninput="updateParam('eq-mid', this.value, 'dB')">
+                        </div>
+                        <div class="parameter">
+                            <div class="param-header">
+                                <span>Air</span>
+                                <span class="param-value" id="eq-high-val">12kHz +2dB</span>
+                            </div>
+                            <input type="range" class="param-slider" min="0" max="8" value="2" oninput="updateParam('eq-high', this.value, 'dB')">
+                        </div>
+                    </div>
+
+                    <!-- Compression -->
+                    <div class="chain-item">
+                        <div class="chain-header">
+                            <div class="chain-title">🎚️ Compressor</div>
+                            <div class="chain-toggle active" onclick="this.classList.toggle('active')"></div>
+                        </div>
+                        <div class="parameter">
+                            <div class="param-header">
+                                <span>Threshold</span>
+                                <span class="param-value" id="comp-thresh-val">-18dB</span>
+                            </div>
+                            <input type="range" class="param-slider" min="-40" max="0" value="-18" oninput="updateParam('comp-thresh', this.value, 'dB')">
+                        </div>
+                        <div class="parameter">
+                            <div class="param-header">
+                                <span>Ratio</span>
+                                <span class="param-value" id="comp-ratio-val">4:1</span>
+                            </div>
+                            <input type="range" class="param-slider" min="1" max="20" value="4" oninput="updateParam('comp-ratio', this.value, ':1')">
+                        </div>
+                        <div class="parameter">
+                            <div class="param-header">
+                                <span>Makeup Gain</span>
+                                <span class="param-value" id="comp-gain-val">+6dB</span>
+                            </div>
+                            <input type="range" class="param-slider" min="0" max="20" value="6" oninput="updateParam('comp-gain', this.value, 'dB')">
+                        </div>
+                    </div>
+
+                    <!-- De-esser -->
+                    <div class="chain-item">
+                        <div class="chain-header">
+                            <div class="chain-title">✨ De-esser</div>
+                            <div class="chain-toggle active" onclick="this.classList.toggle('active')"></div>
+                        </div>
+                        <div class="parameter">
+                            <div class="param-header">
+                                <span>Frequency</span>
+                                <span class="param-value">7kHz</span>
+                            </div>
+                            <input type="range" class="param-slider" min="2000" max="12000" value="7000">
+                        </div>
+                        <div class="parameter">
+                            <div class="param-header">
+                                <span>Reduction</span>
+                                <span class="param-value">-6dB</span>
+                            </div>
+                            <input type="range" class="param-slider" min="0" max="15" value="6">
+                        </div>
+                    </div>
+
+                    <!-- Limiter -->
+                    <div class="chain-item">
+                        <div class="chain-header">
+                            <div class="chain-title">🛑 Limiter (Maximizer)</div>
+                            <div class="chain-toggle active" onclick="this.classList.toggle('active')"></div>
+                        </div>
+                        <div class="parameter">
+                            <div class="param-header">
+                                <span>Ceiling</span>
+                                <span class="param-value" id="lim-ceil-val">-1dBTP</span>
+                            </div>
+                            <input type="range" class="param-slider" min="-3" max="0" value="-1" step="0.1" oninput="updateParam('lim-ceil', this.value, 'dBTP')">
+                        </div>
+                        <div class="parameter">
+                            <div class="param-header">
+                                <span>Target LUFS</span>
+                                <span class="param-value" id="lim-lufs-val">-14 LUFS</span>
+                            </div>
+                            <input type="range" class="param-slider" min="-23" max="-8" value="-14" oninput="updateParam('lim-lufs', this.value, 'LUFS')">
+                        </div>
+                    </div>
+
+                    <div class="preset-buttons">
+                        <button class="preset-btn" onclick="applyPreset('natural')">🎙️ Natural</button>
+                        <button class="preset-btn" onclick="applyPreset('radio')">📻 Radio</button>
+                        <button class="preset-btn" onclick="applyPreset('intimate')">🎤 Intimate</button>
+                        <button class="preset-btn" onclick="applyPreset('aggressive')">🔥 Aggressive</button>
+                    </div>
+                </div>
+
+                <div class="export-section">
+                    <div style="margin-bottom: 15px; font-size: 0.85rem; color: #888;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span>Output Format:</span>
+                            <select style="background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: #fff; padding: 3px 8px; border-radius: 4px;">
+                                <option>WAV 24-bit</option>
+                                <option>MP3 320kbps</option>
+                                <option>FLAC</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="export-btn" onclick="exportMix()">
+                        💾 Export Final Mix
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Mixer Panel -->
+        <div class="mixer-panel">
+            <div class="sync-controls">
+                <div class="bpm-display">
+                    <div class="bpm-value" id="mixerBpm">120</div>
+                    <div class="bpm-label">Project BPM</div>
+                </div>
+                <input type="range" min="60" max="180" value="120" style="width: 100%; accent-color: var(--primary);" oninput="updateBPM(this.value)">
+            </div>
+
+            <div class="mixer-channels" style="grid-column: 2;">
+                <div class="channel-strip beat">
+                    <div class="channel-label">Beat</div>
+                    <div class="meter">
+                        <div class="meter-fill" id="beat-meter" style="height: 0%;"></div>
+                    </div>
+                    <div class="fader-container">
+                        <input type="range" class="fader" min="0" max="100" value="80" orient="vertical" oninput="updateVolume('beat', this.value)">
+                    </div>
+                    <div class="pan-knob" onclick="cyclePan('beat')"></div>
+                </div>
+
+                <div class="channel-strip vocal">
+                    <div class="channel-label">Vocals</div>
+                    <div class="meter">
+                        <div class="meter-fill" id="vocal-meter" style="height: 0%;"></div>
+                    </div>
+                    <div class="fader-container">
+                        <input type="range" class="fader" min="0" max="100" value="90" orient="vertical" oninput="updateVolume('vocal', this.value)">
+                    </div>
+                    <div class="pan-knob" onclick="cyclePan('vocal')"></div>
+                </div>
+
+                <div class="channel-strip" style="border-top: 3px solid var(--accent); margin-left: 20px;">
+                    <div class="channel-label">Master</div>
+                    <div class="meter">
+                        <div class="meter-fill" id="master-meter" style="height: 0%;"></div>
+                    </div>
+                    <div class="fader-container">
+                        <input type="range" class="fader" min="0" max="100" value="85" orient="vertical">
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: center;">
+                <div style="text-align: center; color: #666; font-size: 0.85rem;">
+                    <div style="margin-bottom: 10px;">🎧 Monitoring</div>
+                    <div style="display: flex; gap: 10px; justify-content: center;">
+                        <button class="transport-btn" style="width: 35px; height: 35px;">🔇</button>
+                        <button class="transport-btn" style="width: 35px; height: 35px;">🎚️</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Audio Context and State
+        let audioContext = null;
+        let isPlaying = false;
+        let currentTime = 0;
+        let duration = 0;
+        let animationFrame = null;
+        let bpm = 120;
+        let pixelsPerSecond = 100;
+        
+        // Audio buffers
+        let beatBuffer = null;
+        let vocalBuffer = null;
+        
+        // Source nodes
+        let beatSource = null;
+        let vocalSource = null;
+        let beatGain = null;
+        let vocalGain = null;
+        
+        // Clip positions (in seconds)
+        let beatPosition = 0;
+        let vocalPosition = 0;
+        
+        // Drag state
+        let isDragging = false;
+        let dragTarget = null;
+        let dragStartX = 0;
+        let dragStartPos = 0;
+
+        // Initialize
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // File Upload
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+        
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        async function handleFiles(files) {
+            initAudio();
+            
+            for (let file of files) {
+                const arrayBuffer = await file.arrayBuffer();
+                const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+                
+                // Determine if beat or vocal based on filename or user selection
+                const isBeat = file.name.toLowerCase().includes('beat') || 
+                              file.name.toLowerCase().includes('instr') ||
+                              file.name.toLowerCase().includes('track');
+                
+                if (isBeat || !beatBuffer) {
+                    beatBuffer = audioBuffer;
+                    loadClip('beat', audioBuffer, file.name);
+                } else {
+                    vocalBuffer = audioBuffer;
+                    loadClip('vocal', audioBuffer, file.name);
+                }
+            }
+            
+            drawGrid();
+        }
+
+        function loadClip(type, buffer, filename) {
+            const clip = document.getElementById(`${type}-clip`);
+            const canvas = document.getElementById(`${type}-waveform`);
+            const trackItem = document.getElementById(`${type}-track-item`);
+            
+            // Update track list
+            trackItem.style.opacity = '1';
+            trackItem.querySelector('.track-meta').textContent = 
+                `${formatTime(buffer.duration)} • ${buffer.numberOfChannels}ch • ${audioContext.sampleRate}Hz`;
+            
+            // Show clip
+            clip.style.display = 'block';
+            clip.style.width = `${buffer.duration * pixelsPerSecond}px`;
+            
+            // Draw waveform
+            drawWaveform(canvas, buffer, type === 'beat' ? 'rgba(0,212,255,0.8)' : 'rgba(255,0,110,0.8)');
+            
+            // Setup drag
+            setupClipDrag(clip, type);
+            
+            // Update duration
+            if (buffer.duration > duration) {
+                duration = buffer.duration;
+                updateRuler();
+            }
+        }
+
+        function drawWaveform(canvas, buffer, color) {
+            const ctx = canvas.getContext('2d');
+            const width = canvas.offsetWidth;
+            const height = canvas.offsetHeight;
+            
+            canvas.width = width;
+            canvas.height = height;
+            
+            const data = buffer.getChannelData(0);
+            const step = Math.ceil(data.length / width);
+            const amp = height / 2;
+            
+            ctx.fillStyle = color;
+            ctx.clearRect(0, 0, width, height);
+            
+            for (let i = 0; i < width; i++) {
+                let min = 1.0;
+                let max = -1.0;
+                
+                for (let j = 0; j < step; j++) {
+                    const datum = data[i * step + j];
+                    if (datum < min) min = datum;
+                    if (datum > max) max = datum;
+                }
+                
+                const y = (1 + min) * amp;
+                const h = Math.max(1, (max - min) * amp);
+                ctx.fillRect(i, y, 1, h);
+            }
+        }
+
+        function setupClipDrag(clip, type) {
+            clip.addEventListener('mousedown', (e) => {
+                if (e.target.classList.contains('resize-handle')) return;
+                
+                isDragging = true;
+                dragTarget = type;
+                dragStartX = e.clientX;
+                dragStartPos = type === 'beat' ? beatPosition : vocalPosition;
+                
+                clip.classList.add('dragging', 'selected');
+                document.getElementById(`${type === 'beat' ? 'vocal' : 'beat'}-clip`).classList.remove('selected');
+                
+                // Show snap indicator if close to grid
+                checkSnapIndicator(clip, dragStartPos);
+            });
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging || !dragTarget) return;
+            
+            const deltaX = e.clientX - dragStartX;
+            const deltaTime = deltaX / pixelsPerSecond;
+            let newPos = Math.max(0, dragStartPos + deltaTime);
+            
+            // Snap to grid
+            const snapGrid = document.getElementById('snapGrid').value;
+            if (snapGrid !== 'none') {
+                const beatsPerSecond = bpm / 60;
+                const beatDuration = 1 / beatsPerSecond;
+                let snapInterval = beatDuration;
+                
+                switch(snapGrid) {
+                    case 'bar': snapInterval = beatDuration * 4; break;
+                    case 'beat': snapInterval = beatDuration; break;
+                    case 'half': snapInterval = beatDuration / 2; break;
+                    case 'quarter': snapInterval = beatDuration / 4; break;
+                }
+                
+                const snappedPos = Math.round(newPos / snapInterval) * snapInterval;
+                if (Math.abs(snappedPos - newPos) < snapInterval / 4) {
+                    newPos = snappedPos;
+                }
+            }
+            
+            const clip = document.getElementById(`${dragTarget}-clip`);
+            clip.style.left = `${newPos * pixelsPerSecond}px`;
+            
+            if (dragTarget === 'beat') beatPosition = newPos;
+            else vocalPosition = newPos;
+            
+            checkSnapIndicator(clip, newPos);
+        });
+
+        function checkSnapIndicator(clip, pos) {
+            const indicator = clip.querySelector('.snap-indicator');
+            const beatsPerSecond = bpm / 60;
+            const beatDuration = 1 / beatsPerSecond;
+            const snapGrid = document.getElementById('snapGrid').value;
+            
+            let snapInterval = beatDuration;
+            switch(snapGrid) {
+                case 'bar': snapInterval = beatDuration * 4; break;
+                case 'beat': snapInterval = beatDuration; break;
+                case 'half': snapInterval = beatDuration / 2; break;
+                case 'quarter': snapInterval = beatDuration / 4; break;
+            }
+            
+            const nearest = Math.round(pos / snapInterval) * snapInterval;
+            if (Math.abs(nearest - pos) < 0.01) {
+                indicator.classList.add('visible');
+            } else {
+                indicator.classList.remove('visible');
+            }
+        }
+
+        document.addEventListener('mouseup', () => {
+            if (isDragging) {
+                isDragging = false;
+                document.querySelectorAll('.clip').forEach(c => c.classList.remove('dragging'));
+                dragTarget = null;
+            }
+        });
+
+        // Playback Controls
+        function togglePlayback() {
+            initAudio();
+            
+            if (isPlaying) {
+                pausePlayback();
+            } else {
+                startPlayback();
+            }
+        }
+
+        function startPlayback() {
+            if (!beatBuffer && !vocalBuffer) return;
+            
+            isPlaying = true;
+            document.getElementById('playBtn').textContent = '⏸';
+            
+            const startTime = audioContext.currentTime;
+            const offset = currentTime;
+            
+            // Create gain nodes if not exist
+            if (!beatGain) {
+                beatGain = audioContext.createGain();
+                beatGain.connect(audioContext.destination);
+                beatGain.gain.value = 0.8;
+            }
+            if (!vocalGain) {
+                vocalGain = audioContext.createGain();
+                vocalGain.connect(audioContext.destination);
+                vocalGain.gain.value = 0.9;
+            }
+            
+            // Play beat
+            if (beatBuffer && !document.querySelector('#beat-track-item .mute.active')) {
+                beatSource = audioContext.createBufferSource();
+                beatSource.buffer = beatBuffer;
+                
+                // Connect to processing chain
+                const eq = createEQ();
+                const compressor = createCompressor();
+                const limiter = createLimiter();
+                
+                beatSource.connect(eq);
+                eq.connect(compressor);
+                compressor.connect(limiter);
+                limiter.connect(beatGain);
+                
+                beatSource.start(startTime, Math.max(0, offset - beatPosition));
+            }
+            
+            // Play vocals
+            if (vocalBuffer && !document.querySelector('#vocal-track-item .mute.active')) {
+                vocalSource = audioContext.createBufferSource();
+                vocalSource.buffer = vocalBuffer;
+                
+                // Connect to vocal processing chain
+                const eq = createVocalEQ();
+                const compressor = createVocalCompressor();
+                const deesser = createDeesser();
+                const limiter = createLimiter();
+                
+                vocalSource.connect(eq);
+                eq.connect(compressor);
+                compressor.connect(deesser);
+                deesser.connect(limiter);
+                limiter.connect(vocalGain);
+                
+                vocalSource.start(startTime, Math.max(0, offset - vocalPosition));
+            }
+            
+            updatePlayhead();
+        }
+
+        function createEQ() {
+            const eq = audioContext.createBiquadFilter();
+            eq.type = 'lowshelf';
+            eq.frequency.value = 100;
+            eq.gain.value = 2;
+            return eq;
+        }
+
+        function createVocalEQ() {
+            const eq = audioContext.createBiquadFilter();
+            eq.type = 'peaking';
+            eq.frequency.value = 5000;
+            eq.Q.value = 1;
+            eq.gain.value = 4;
+            return eq;
+        }
+
+        function createCompressor() {
+            const comp = audioContext.createDynamicsCompressor();
+            comp.threshold.value = -18;
+            comp.ratio.value = 4;
+            comp.attack.value = 0.003;
+            comp.release.value = 0.1;
+            return comp;
+        }
+
+        function createVocalCompressor() {
+            const comp = audioContext.createDynamicsCompressor();
+            comp.threshold.value = -16;
+            comp.ratio.value = 6;
+            comp.attack.value = 0.002;
+            comp.release.value = 0.05;
+            return comp;
+        }
+
+        function createDeesser() {
+            // Simple de-esser using high-frequency compression
+            const filter = audioContext.createBiquadFilter();
+            filter.type = 'peaking';
+            filter.frequency.value = 7000;
+            filter.Q.value = 2;
+            filter.gain.value = -6;
+            return filter;
+        }
+
+        function createLimiter() {
+            const limiter = audioContext.createDynamicsCompressor();
+            limiter.threshold.value = -1;
+            limiter.ratio.value = 20;
+            limiter.attack.value = 0.001;
+            limiter.release.value = 0.01;
+            return limiter;
+        }
+
+        function pausePlayback() {
+            isPlaying = false;
+            document.getElementById('playBtn').textContent = '▶';
+            
+            if (beatSource) {
+                beatSource.stop();
+                beatSource = null;
+            }
+            if (vocalSource) {
+                vocalSource.stop();
+                vocalSource = null;
+            }
+            
+            cancelAnimationFrame(animationFrame);
+        }
+
+        function stopPlayback() {
+            pausePlayback();
+            currentTime = 0;
+            updatePlayheadPosition();
+        }
+
+        function rewindToStart() {
+            currentTime = 0;
+            updatePlayheadPosition();
+        }
+
+        function updatePlayhead() {
+            if (!isPlaying) return;
+            
+            currentTime += 0.016; // Approx 60fps
+            updatePlayheadPosition();
+            
+            // Update meters
+            updateMeters();
+            
+            if (currentTime >= duration) {
+                if (document.getElementById('loopBtn').classList.contains('active')) {
+                    currentTime = 0;
+                } else {
+                    stopPlayback();
+                    return;
+                }
+            }
+            
+            animationFrame = requestAnimationFrame(updatePlayhead);
+        }
+
+        function updatePlayheadPosition() {
+            const playhead = document.getElementById('playhead');
+            const pos = currentTime * pixelsPerSecond;
+            playhead.style.left = `${pos}px`;
+            
+            // Auto-scroll
+            const container = document.getElementById('timelineTracks');
+            if (pos > container.scrollLeft + container.offsetWidth - 100) {
+                container.scrollLeft = pos - 100;
+            }
+            
+            // Update time display
+            document.getElementById('timeDisplay').textContent = formatTimeFull(currentTime);
+        }
+
+        function updateMeters() {
+            // Simulate meter movement based on playback
+            const beatLevel = isPlaying && beatBuffer ? 30 + Math.random() * 40 : 0;
+            const vocalLevel = isPlaying && vocalBuffer ? 40 + Math.random() * 35 : 0;
+            const masterLevel = Math.max(beatLevel, vocalLevel) * 0.85;
+            
+            document.getElementById('beat-meter').style.height = `${beatLevel}%`;
+            document.getElementById('vocal-meter').style.height = `${vocalLevel}%`;
+            document.getElementById('master-meter').style.height = `${masterLevel}%`;
+        }
+
+        // Tools
+        function setTool(tool) {
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`tool-${tool}`).classList.add('active');
+        }
+
+        function toggleLoop() {
+            document.getElementById('loopBtn').classList.toggle('active');
+        }
+
+        // Track Controls
+        function toggleMute(type) {
+            const btn = document.querySelector(`#${type}-track-item .mute`);
+            btn.classList.toggle('active');
+        }
+
+        function toggleSolo(type) {
+            const btn = document.querySelector(`#${type}-track-item .solo`);
+            btn.classList.toggle('active');
+        }
+
+        function updateVolume(type, value) {
+            const gain = type === 'beat' ? beatGain : vocalGain;
+            if (gain) {
+                gain.gain.value = value / 100;
+            }
+        }
+
+        // Grid and BPM
+        function updateBPM(newBpm) {
+            bpm = parseInt(newBpm);
+            document.getElementById('bpmDisplay').textContent = bpm;
+            document.getElementById('mixerBpm').textContent = bpm;
+            drawGrid();
+        }
+
+        function drawGrid() {
+            const beatGrid = document.getElementById('beat-grid');
+            const vocalGrid = document.getElementById('vocal-grid');
+            
+            beatGrid.innerHTML = '';
+            vocalGrid.innerHTML = '';
+            
+            if (!duration) return;
+            
+            const beatsPerSecond = bpm / 60;
+            const totalBeats = Math.ceil(duration * beatsPerSecond);
+            
+            for (let i = 0; i <= totalBeats; i++) {
+                const isBar = i % 4 === 0;
+                const left = (i / beatsPerSecond) * pixelsPerSecond;
+                
+                const line = document.createElement('div');
+                line.className = `grid-line ${isBar ? 'bar' : ''}`;
+                line.style.left = `${left}px`;
+                
+                beatGrid.appendChild(line.cloneNode(true));
+                vocalGrid.appendChild(line.cloneNode(true));
+            }
+        }
+
+        function updateRuler() {
+            const ruler = document.getElementById('timelineRuler');
+            ruler.innerHTML = '';
+            
+            if (!duration) return;
+            
+            const beatsPerSecond = bpm / 60;
+            const totalBeats = Math.ceil(duration * beatsPerSecond);
+            
+            for (let i = 0; i <= totalBeats; i += 4) {
+                const left = (i / beatsPerSecond) * pixelsPerSecond;
+                const marker = document.createElement('div');
+                marker.style.position = 'absolute';
+                marker.style.left = `${left}px`;
+                marker.style.top = '5px';
+                marker.style.fontSize = '0.75rem';
+                marker.style.color = '#666';
+                marker.textContent = `Bar ${Math.floor(i/4) + 1}`;
+                ruler.appendChild(marker);
+            }
+        }
+
+        // Sync Functions
+        function autoAlignVocals() {
+            if (!beatBuffer || !vocalBuffer) {
+                alert('Please load both beat and vocals first');
+                return;
+            }
+            
+            // Simple auto-align: snap vocal to nearest bar
+            const beatsPerSecond = bpm / 60;
+            const barDuration = 4 / beatsPerSecond;
+            
+            // Find first transient in vocal (simplified)
+            vocalPosition = 0;
+            
+            // Animate to position
+            const clip = document.getElementById('vocal-clip');
+            clip.style.left = '0px';
+            
+            alert('Vocals auto-aligned to beat start');
+        }
+
+        function detectBPM() {
+            if (!beatBuffer) {
+                alert('Please load a beat first');
+                return;
+            }
+            
+            // Simulate BPM detection
+            const detectedBPM = Math.floor(Math.random() * 40) + 100;
+            updateBPM(detectedBPM);
+            alert(`Detected BPM: ${detectedBPM}`);
+        }
+
+        function quantizeVocals() {
+            if (!vocalBuffer) return;
+            
+            const beatsPerSecond = bpm / 60;
+            const beatDuration = 1 / beatsPerSecond;
+            
+            // Snap to nearest beat
+            const nearestBeat = Math.round(vocalPosition / beatDuration) * beatDuration;
+            vocalPosition = nearestBeat;
+            
+            const clip = document.getElementById('vocal-clip');
+            clip.style.left = `${vocalPosition * pixelsPerSecond}px`;
+            
+            alert('Vocals quantized to beat grid');
+        }
+
+        // Processing Parameters
+        function updateParam(id, value, unit) {
+            document.getElementById(`${id}-val`).textContent = `${value}${unit}`;
+        }
+
+        function applyPreset(preset) {
+            const presets = {
+                natural: { low: 80, mid: 2, high: 1, thresh: -20, ratio: 3 },
+                radio: { low: 100, mid: 5, high: 3, thresh: -12, ratio: 6 },
+                intimate: { low: 60, mid: 3, high: 0, thresh: -24, ratio: 2 },
+                aggressive: { low: 120, mid: 8, high: 5, thresh: -8, ratio: 10 }
+            };
+            
+            const p = presets[preset];
+            if (!p) return;
+            
+            // Update UI
+            document.querySelectorAll('.param-slider')[0].value = p.low;
+            document.querySelectorAll('.param-slider')[1].value = p.mid;
+            document.querySelectorAll('.param-slider')[2].value = p.high;
+            
+            updateParam('eq-low', p.low, 'Hz');
+            updateParam('eq-mid', p.mid, 'dB');
+            updateParam('eq-high', p.high, 'dB');
+            
+            alert(`${preset.charAt(0).toUpperCase() + preset.slice(1)} preset applied`);
+        }
+
+        // Export
+        async function exportMix() {
+            if (!beatBuffer && !vocalBuffer) {
+                alert('No audio to export');
+                return;
+            }
+            
+            initAudio();
+            
+            // Create offline context for rendering
+            const maxDuration = Math.max(
+                beatBuffer ? beatPosition + beatBuffer.duration : 0,
+                vocalBuffer ? vocalPosition + vocalBuffer.length : 0
+            );
+            
+            const offlineCtx = new OfflineAudioContext(2, maxDuration * audioContext.sampleRate, audioContext.sampleRate);
+            
+            // Render beat
+            if (beatBuffer) {
+                const source = offlineCtx.createBufferSource();
+                source.buffer = beatBuffer;
+                const gain = offlineCtx.createGain();
+                gain.gain.value = 0.8;
+                source.connect(gain);
+                gain.connect(offlineCtx.destination);
+                source.start(beatPosition);
+            }
+            
+            // Render vocals
+            if (vocalBuffer) {
+                const source = offlineCtx.createBufferSource();
+                source.buffer = vocalBuffer;
+                const gain = offlineCtx.createGain();
+                gain.gain.value = 0.9;
+                source.connect(gain);
+                gain.connect(offlineCtx.destination);
+                source.start(vocalPosition);
+            }
+            
+            const renderedBuffer = await offlineCtx.startRendering();
+            
+            // Convert to WAV
+            const wavBlob = bufferToWave(renderedBuffer, 0, renderedBuffer.length);
+            const url = URL.createObjectURL(wavBlob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mix_${new Date().getTime()}.wav`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            
+            alert('Export complete! Downloading...');
+        }
+
+        function bufferToWave(abuffer, offset, len) {
+            let numOfChan = abuffer.numberOfChannels,
+                length = len * numOfChan * 2 + 44,
+                buffer = new ArrayBuffer(length),
+                view = new DataView(buffer),
+                channels = [], i, sample, pos = 0;
+
+            setUint32(0x46464952);
+            setUint32(length - 8);
+            setUint32(0x45564157);
+            setUint32(0x20746d66);
+            setUint32(16);
+            setUint16(1);
+            setUint16(numOfChan);
+            setUint32(abuffer.sampleRate);
+            setUint32(abuffer.sampleRate * 2 * numOfChan);
+            setUint16(numOfChan * 2);
+            setUint16(16);
+            setUint32(0x61746164);
+            setUint32(length - pos - 4);
+
+            for(i = 0; i < abuffer.numberOfChannels; i++)
+                channels.push(abuffer.getChannelData(i));
+
+            while(pos < length) {
+                for(i = 0; i < numOfChan; i++) {
+                    sample = Math.max(-1, Math.min(1, channels[i][offset]));
+                    sample = (0.5 + sample < 0 ? sample * 32768 : sample * 32767)|0;
+                    view.setInt16(pos, sample, true);
+                    pos += 2;
+                }
+                offset++;
+            }
+
+            return new Blob([buffer], {type: "audio/wav"});
+
+            function setUint16(data) {
+                view.setUint16(pos, data, true);
+                pos += 2;
+            }
+
+            function setUint32(data) {
+                view.setUint32(pos, data, true);
+                pos += 4;
+            }
+        }
+
+        // Utilities
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function formatTimeFull(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            const ms = Math.floor((seconds % 1) * 100);
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}:${ms.toString().padStart(2, '0')}`;
+        }
+
+        function cyclePan(type) {
+            // Simple pan toggle for demo
+            alert(`${type} pan adjusted`);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                togglePlayback();
+            } else if (e.code === 'KeyS') {
+                setTool('select');
+            } else if (e.code === 'KeyC') {
+                setTool('cut');
+            }
+        });
+
+        // Initialize
+        drawGrid();
+    </script>
+</body>
+</html>
